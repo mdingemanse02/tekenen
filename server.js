@@ -24,21 +24,28 @@ const dir = new URL('./public/', import.meta.url);
 const files = new Map(readdirSync(dir).map(name => [`/${name}`, readFileSync(new URL(name, dir))]));
 files.set('/qrcode.js', readFileSync(new URL(import.meta.resolve('qrcode-generator'))));
 
+// Cloudflare laat browsers scripts uren bewaren, wat we ook meesturen. Daarom staat de versie in het adres:
+// zo krijgt een nieuwe pagina nooit een oud script. De imports (./net.js) gaan vanzelf mee.
+const VERSION = createHash('sha256').update(Buffer.concat([...files.values()])).digest('hex').slice(0, 12);
+for (const [name, body] of files) {
+  if (name.endsWith('.html')) files.set(name, body.toString().replace(/(src|href)="\/(?=\w+\.\w+")/g, `$1="/${VERSION}/`));
+}
+
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'",
 };
 
-function page(res, name, status = 200, change = s => s) {
+function page(res, name, status = 200, change = s => s, keep = name.endsWith('.woff2')) {
   const type = TYPES[extname(name)];
   const body = files.get(name);
   res.writeHead(status, {
     ...HEADERS,
     'Content-Type': type,
-    'Cache-Control': type === 'font/woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'Cache-Control': keep ? 'public, max-age=31536000, immutable' : 'no-cache',
   });
-  res.end(type.startsWith('text/html') ? change(body.toString()) : body);
+  res.end(type.startsWith('text/html') ? change(body) : body);
 }
 
 export const server = http.createServer((req, res) => {
@@ -50,8 +57,9 @@ export const server = http.createServer((req, res) => {
   if (path === '/') return page(res, '/index.html');
   if (path === '/admin') return page(res, isAdmin(req) ? '/admin.html' : '/login.html');
   if (/^\/tv\/\w+$/.test(path)) return page(res, '/tv.html');
-  if (files.has(path) && !path.endsWith('.html')) return page(res, path);
-  res.writeHead(302, { Location: '/' }).end();
+  const name = path.replace(`/${VERSION}/`, '/');
+  if (files.has(name) && !name.endsWith('.html')) return page(res, name, 200, undefined, name !== path || undefined);
+  res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }).end();
 });
 
 // ---- inloggen voor het adminpaneel ----
@@ -214,7 +222,8 @@ function onAdmin(ws) {
   send(ws, overview());
   listen(ws, m => {
     if (m.t === 'create') {
-      if (!within(m.drawTime, 15, 300) || !within(m.rounds, 1, 10) || !Object.hasOwn(SETS, m.set)) return;
+      if (!within(m.drawTime, 15, 300) || !within(m.rounds, 1, 10)) return;
+      if (!Object.hasOwn(SETS, m.set)) m.set = 'alle';
       const code = newCode();
       lobbies.set(code, new Lobby(code, m, syncAdmins));
       return syncAdmins();

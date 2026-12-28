@@ -8,6 +8,7 @@ process.env.ADMIN_PASSWORD = 'geheim';
 process.env.PORT = 0;
 const { T } = await import('../game.js');
 const { lobbies, server } = await import('../server.js');
+const { SETS } = await import('../words.js');
 Object.assign(T, { choose: 5000, reveal: 50, grace: 50 });
 
 let base, cookie;
@@ -60,12 +61,39 @@ test('pagina’s en beveiliging van het adminpaneel', async () => {
   const admin = await fetch(`http://${base}/admin`, { headers: { cookie } });
   assert.ok((await admin.text()).includes('id="create"'));
 
+  // Een oud script in de browser kent de woordenkeuze niet: de knop moet dan nog steeds werken.
+  const old = await client('/ws/admin', { headers: { cookie } });
+  old.say({ t: 'create', drawTime: 80, rounds: 3 });
+  const { code: made } = (await old.until(m => m.lobbies?.length)).lobbies[0];
+  assert.equal(lobbies.get(made).words, SETS.alle);
+  old.say({ t: 'close', code: made });
+  await old.until(m => m.lobbies?.length === 0 && !lobbies.size);
+
   for (let i = 0; i < 10; i++) await login('fout', '2.2.2.2');
   assert.equal((await login('geheim', '2.2.2.2')).status, 429);
 
   const intruder = await client('/ws/admin');
   const [code] = await once(intruder, 'close');
   assert.equal(code, 4401);
+});
+
+test('scripts hebben de versie in hun adres, zodat een cache nooit een oude bij een nieuwe pagina geeft', async () => {
+  for (const [path, headers] of [['/'], ['/tv/ABCD'], ['/admin'], ['/admin', { cookie }]]) {
+    const html = await (await fetch(`http://${base}${path}`, { headers })).text();
+    const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(urls.length > 1, path);
+    for (const url of urls) {
+      assert.match(url, /^\/[0-9a-f]{12}\/\w+\.\w+$/, path);
+      const res = await fetch(`http://${base}${url}`, { redirect: 'manual' });
+      assert.equal(res.status, 200, url);
+      assert.match(res.headers.get('cache-control'), /immutable/);
+      for (const [, file] of (await res.text()).matchAll(/^import .* from '(.+)';$/gm)) {
+        assert.equal((await fetch(new URL(file, `http://${base}${url}`), { redirect: 'manual' })).status, 200, file);
+      }
+    }
+  }
+  assert.equal((await fetch(`http://${base}/paper.js`)).headers.get('cache-control'), 'no-cache');
+  assert.equal((await fetch(`http://${base}/000000000000/admin.js`, { redirect: 'manual' })).status, 302);
 });
 
 test('spel met 25 spelers en een tv', async () => {
