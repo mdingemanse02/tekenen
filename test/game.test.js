@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isClose, Lobby, MAX_PLAYERS, norm, parseWords, T } from '../game.js';
-import { WORDS } from '../words.js';
+import { SETS } from '../words.js';
 
 Object.assign(T, { choose: 10000, reveal: 40, grace: 20 });
 
@@ -33,7 +33,8 @@ test('raden kijkt niet naar hoofdletters, accenten en leestekens', () => {
 
 test('eigen woordenlijst: regels en komma’s, zonder dubbele of lege', () => {
   assert.deepEqual(parseWords('kat, Hond\n\n kat ;\r\nrode  auto,!!!'), ['kat', 'Hond', 'rode auto']);
-  assert.equal(new Set(WORDS.map(norm)).size, WORDS.length);
+  assert.equal(new Set(SETS.alle.map(norm)).size, SETS.alle.length);
+  assert.equal(SETS.lastig.length, 300);
 });
 
 test('eigen lijst vervangt de standaardwoorden volledig', () => {

@@ -4,7 +4,7 @@ export const W = 1600, H = 900;
 export const COLORS = [
   '#1a1a1a', '#8a8a8a', '#7a4a21', '#f2b98a', '#e0261b', '#f7700f',
   '#ffd21f', '#2a9d3f', '#3fb8f0', '#1f4fd1', '#8e3bc4', '#f56fb0',
-  '#ffffff', // gum
+  '#ffffff', // ook voor de gum
 ];
 export const WHITE = 12;
 // Zonder willReadFrequently wisselt Chrome na de eerste vulling van renderer en krijgen telefoon en tv net andere lijnranden.
@@ -14,7 +14,9 @@ const pack = hex => {
   const n = parseInt(hex.slice(1), 16);
   return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0;
 };
-const SOLID = new Set(COLORS.map(pack));
+const SOLID = COLORS.map(pack);
+// Volle kleur, met een kleine marge: de browser rondt lijnen soms een tint anders af (#191919 voor #1a1a1a).
+const solid = v => SOLID.some(s => [0, 8, 16].every(k => Math.abs((v >> k & 255) - (s >> k & 255)) < 4));
 const UNDO = 8; // zoveel tussenbeelden (6 MB per stuk); verder terug tekent alles opnieuw
 
 // Houdt de lijst met tekenacties bij. Berichten (m.o):
@@ -154,13 +156,13 @@ export class Paper {
       px.fill(to, a, z + 1);
       // Ook de vage pixel langs een lijn kleuren, anders blijft er een lichte rand staan. Volle kleur blijft
       // met rust: anders wordt de lijn bij elke nieuwe vulling een pixel dunner.
-      if (a > row && !SOLID.has(px[a - 1])) px[a - 1] = to;
-      if (z < end && !SOLID.has(px[z + 1])) px[z + 1] = to;
+      if (a > row && !solid(px[a - 1])) px[a - 1] = to;
+      if (z < end && !solid(px[z + 1])) px[z + 1] = to;
       for (const next of [a - W, a + W]) {
         if (next < 0 || next >= size) continue;
         for (let j = next, inside = false; j <= next + z - a; j++) {
           if (area[j] === 1 && !inside) stack.push(j);
-          else if (!area[j] && !SOLID.has(px[j])) px[j] = to;
+          else if (!area[j] && !solid(px[j])) px[j] = to;
           inside = area[j] === 1;
         }
       }

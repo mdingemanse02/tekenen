@@ -36,6 +36,7 @@
     #bar button:active { transform: scale(0.94); }
     #bar button[aria-pressed="true"] { background: var(--ink-900); color: #fff; }
     #bar .color { background: var(--c); }
+    #bar .color:last-child { grid-column: span 2; }
     #bar .color[aria-pressed="true"] { background: var(--c); box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px var(--ink-900); z-index: 1; }
     #size i { display: block; border-radius: 50%; background: currentColor; }
     #stage { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; container-type: size; cursor: crosshair; touch-action: none; }

@@ -13,6 +13,11 @@ function remember(change) {
   } catch { /* privémodus zonder opslag: terugkomen kan dan met dezelfde naam */ }
 }
 
+// QR-code van de tv gescand? Dan staat de lobbycode in het adres. Meteen eruit halen, anders wint een oude code bij verversen.
+const scanned = new URLSearchParams(location.search).get('code')?.slice(0, 4).toUpperCase() ?? '';
+if (scanned) history.replaceState(null, '', '/');
+if (scanned && scanned !== me.code) remember({ token: undefined });
+
 let state = null; // laatste stand van de server
 let joining = false;
 const paper = new Paper($('paper'));
@@ -163,7 +168,10 @@ $('leave').onclick = () => {
 $('resume').onclick = () => net.reconnect();
 
 if (me.token) info('Even verbinden.', 'Je haakt vanzelf weer aan.');
-else toJoin();
+else {
+  toJoin('', scanned);
+  if (scanned) $('name').focus();
+}
 
 // ---- liggend scherm ----
 
@@ -184,10 +192,10 @@ $('turnself').onclick = () => document.body.classList.add('turned');
 const SIZES = [8, 18, 36, 70];
 let color = 0, size = 0, tool = 'pen';
 
-const swatches = COLORS.slice(0, WHITE).map((c, i) => {
+const swatches = COLORS.map((c, i) => {
   const b = el('button', 'color');
   b.style.setProperty('--c', c);
-  b.ariaLabel = ['Zwart', 'Grijs', 'Bruin', 'Huidskleur', 'Rood', 'Oranje', 'Geel', 'Groen', 'Lichtblauw', 'Blauw', 'Paars', 'Roze'][i];
+  b.ariaLabel = ['Zwart', 'Grijs', 'Bruin', 'Huidskleur', 'Rood', 'Oranje', 'Geel', 'Groen', 'Lichtblauw', 'Blauw', 'Paars', 'Roze', 'Wit'][i];
   b.onclick = () => pick({ color: i, tool: tool === 'eraser' ? 'pen' : tool });
   return b;
 });

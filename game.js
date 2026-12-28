@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { COLORS, H, W, record } from './public/paper.js';
-import { WORDS } from './words.js';
+import { SETS } from './words.js';
 
 export const MAX_PLAYERS = 25;
 // ms: tijd om een woord te kiezen, om de uitslag te tonen, hoelang iemand weg mag zijn voor hij als weggevallen telt,
@@ -44,7 +44,6 @@ export class Lobby {
   round = 0;
   turn = 0;
   customText = '';
-  words = WORDS;
   used = new Set();
   drawn = new Set(); // wie deze ronde al aan de beurt is geweest
   shown = new Set(); // welke letters als hint zichtbaar zijn
@@ -55,8 +54,8 @@ export class Lobby {
   touched = Date.now();
   #seq = 0;
 
-  constructor(code, { drawTime, rounds }, onChange = () => {}) {
-    Object.assign(this, { code, drawTime, rounds, onChange });
+  constructor(code, { drawTime, rounds, set = 'alle' }, onChange = () => {}) {
+    Object.assign(this, { code, drawTime, rounds, set, onChange, words: SETS[set] });
   }
 
   // ---- spelers ----
@@ -127,7 +126,7 @@ export class Lobby {
     if (!['lobby', 'ended'].includes(this.phase) || text === this.customText) return;
     const words = parseWords(text);
     this.customText = text;
-    this.words = words.length ? words : WORDS;
+    this.words = words.length ? words : SETS[this.set];
     this.used.clear();
     this.sync();
   }

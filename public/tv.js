@@ -1,5 +1,6 @@
 import { $, clock, connect, el, ranked } from './net.js';
 import { Paper } from './paper.js';
+import qrcode from './qrcode.js';
 
 const code = location.pathname.split('/')[2].toUpperCase();
 const paper = new Paper($('paper'));
@@ -8,6 +9,10 @@ let turn;
 
 for (const e of document.querySelectorAll('.code')) e.textContent = code;
 document.querySelector('.host').textContent = location.host;
+const qr = qrcode(0, 'M');
+qr.addData(`${location.origin}/?code=${code}`);
+qr.make();
+$('qr').innerHTML = qr.createSvgTag({ cellSize: 1, margin: 4, scalable: true });
 
 const net = connect('/ws', {
   open: () => net.send({ t: 'watch', code }),
@@ -26,13 +31,12 @@ const net = connect('/ws', {
 
 function gone() {
   cover('Deze lobby is gesloten', 'Open de tv-weergave opnieuw vanuit het adminpaneel.');
-  $('covercode').hidden = true;
 }
 
-function cover(title, text) {
+function cover(title, text, join = false) {
   $('covertitle').firstChild.data = title;
   $('covertext').textContent = text;
-  $('covercode').hidden = false;
+  $('covercode').hidden = $('qr').hidden = !join;
   $('names').replaceChildren();
   $('names').className = '';
   $('cover').hidden = false;
@@ -53,14 +57,13 @@ function render(s) {
   turn = s.turn;
 
   if (s.phase === 'lobby') {
-    cover('Doe mee', `Ga op je telefoon naar ${location.host} en vul deze code in.`);
+    cover('Doe mee', `Scan de QR-code, of ga naar ${location.host} en vul deze code in.`, true);
     return $('names').append(...s.players.map(p => el('li', p.online ? '' : 'off', p.name)));
   }
   if (s.phase === 'ended') {
     const best = players[0]?.score;
     const winners = players.filter(p => p.score === best).map(p => p.name);
     cover(winners.length > 3 ? 'Gelijkspel' : `${winners.join(' en ')} ${winners.length > 1 ? 'winnen' : 'wint'}`, `Meedoen met het volgende spel? Ga naar ${location.host}, code ${code}.`);
-    $('covercode').hidden = true;
     $('names').className = 'final';
     $('names').style.setProperty('--rows', Math.ceil(players.length / Math.ceil(players.length / 9)));
     return $('names').append(...players.map(p => {

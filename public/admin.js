@@ -8,9 +8,10 @@ const net = connect('/ws/admin', {
 
 $('create').onsubmit = e => {
   e.preventDefault();
-  net.send({ t: 'create', drawTime: $('drawTime').valueAsNumber, rounds: $('rounds').valueAsNumber });
+  net.send({ t: 'create', drawTime: $('drawTime').valueAsNumber, rounds: $('rounds').valueAsNumber, set: $('set').value });
 };
 
+const WORDS = { alle: 'alle standaardwoorden', gewoon: 'de gewone woorden', lastig: 'de iets lastigere woorden' };
 const STATUS = { lobby: 'Wacht op spelers', choosing: 'Bezig', drawing: 'Bezig', reveal: 'Bezig', paused: 'Pauze, te weinig spelers', ended: 'Afgelopen' };
 
 function render(lobbies) {
@@ -72,7 +73,7 @@ function update(card, l) {
   q('.words').hidden = !idle;
   q('.wordcount').textContent = l.words
     ? `Het spel gebruikt alleen ${l.words === 1 ? 'dit ene woord' : `deze ${l.words} woorden`}.`
-    : 'Eén woord per regel, of met komma’s ertussen. Het spel gebruikt nu de standaardwoorden.';
+    : 'Eén woord per regel, of met komma’s ertussen. Het spel gebruikt nu ' + WORDS[l.set] + '.';
   q('.start').hidden = !idle;
   q('.start').disabled = online < 2;
   q('.start').textContent = online < 2 ? 'Wacht op twee spelers' : l.phase === 'ended' ? 'Nog een keer spelen' : 'Spel starten';

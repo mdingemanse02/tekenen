@@ -4,8 +4,8 @@ Teken- en raadspel zoals skribbl.io, voor een groep in één ruimte. De tekening
 
 | Adres | Voor wie |
 |---|---|
-| `/` | Spelers: code en naam invullen, daarna raden of tekenen |
-| `/admin` | Beheer, met wachtwoord: lobby aanmaken, eigen woorden, starten |
+| `/` | Spelers: QR-code op de tv scannen of de code invullen, daarna raden of tekenen |
+| `/admin` | Beheer, met wachtwoord: lobby aanmaken, woorden kiezen of zelf invullen, starten |
 | `/tv/CODE` | De tv. Openen via de knop in het adminpaneel, of het adres rechtstreeks in de browser van de tv typen |
 
 ## Uitrollen met Portainer

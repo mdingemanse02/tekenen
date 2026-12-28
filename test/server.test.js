@@ -44,7 +44,7 @@ async function client(path = '/ws', options = {}) {
 const state = phase => m => m.t === 'state' && m.phase === phase;
 
 test('pagina’s en beveiliging van het adminpaneel', async () => {
-  for (const [path, text] of [['/', 'id="joinform"'], ['/tv/ABCD', 'id="scores"'], ['/admin', 'name="password"'], ['/paper.js', 'class Paper']]) {
+  for (const [path, text] of [['/', 'id="joinform"'], ['/tv/ABCD', 'id="scores"'], ['/admin', 'name="password"'], ['/paper.js', 'class Paper'], ['/qrcode.js', 'export default qrcode']]) {
     const res = await fetch(`http://${base}${path}`);
     assert.equal(res.status, 200);
     assert.ok((await res.text()).includes(text), path);
@@ -70,8 +70,9 @@ test('pagina’s en beveiliging van het adminpaneel', async () => {
 
 test('spel met 25 spelers en een tv', async () => {
   const admin = await client('/ws/admin', { headers: { cookie } });
-  admin.say({ t: 'create', drawTime: 60, rounds: 1 });
+  admin.say({ t: 'create', drawTime: 60, rounds: 1, set: 'lastig' });
   const { code } = (await admin.until(m => m.lobbies?.length)).lobbies[0];
+  assert.equal(lobbies.get(code).words.length, 300);
   assert.match(code, /^[A-Z]{4}$/);
   admin.say({ t: 'words', code, text: Array.from({ length: 80 }, (_, i) => `geheimwoord${i}`).join('\n') });
 

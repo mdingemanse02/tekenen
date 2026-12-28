@@ -4,7 +4,7 @@ import http from 'node:http';
 import { extname } from 'node:path';
 import { WebSocketServer } from 'ws';
 import { Lobby, send, T } from './game.js';
-import { WORDS } from './words.js';
+import { SETS } from './words.js';
 
 const { ADMIN_PASSWORD, PORT = 8080 } = process.env;
 if (!ADMIN_PASSWORD) {
@@ -22,6 +22,7 @@ export const lobbies = new Map();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const dir = new URL('./public/', import.meta.url);
 const files = new Map(readdirSync(dir).map(name => [`/${name}`, readFileSync(new URL(name, dir))]));
+files.set('/qrcode.js', readFileSync(new URL(import.meta.resolve('qrcode-generator'))));
 
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -186,7 +187,7 @@ function overview() {
     t: 'lobbies',
     lobbies: [...lobbies.values()].map(l => {
       const { code, phase, round, rounds, players } = l.view();
-      return { code, phase, round, rounds, players, drawTime: l.drawTime, customText: l.customText, words: l.words === WORDS ? 0 : l.words.length };
+      return { code, phase, round, rounds, players, drawTime: l.drawTime, set: l.set, customText: l.customText, words: l.words === SETS[l.set] ? 0 : l.words.length };
     }),
   };
 }
@@ -213,7 +214,7 @@ function onAdmin(ws) {
   send(ws, overview());
   listen(ws, m => {
     if (m.t === 'create') {
-      if (!within(m.drawTime, 15, 300) || !within(m.rounds, 1, 10)) return;
+      if (!within(m.drawTime, 15, 300) || !within(m.rounds, 1, 10) || !Object.hasOwn(SETS, m.set)) return;
       const code = newCode();
       lobbies.set(code, new Lobby(code, m, syncAdmins));
       return syncAdmins();
