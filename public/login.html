@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tekenen beheren</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    main { max-width: 400px; margin: 0 auto; padding: 64px 20px; }
+    form { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="dk-display">Beheer<span class="dk-dot">.</span></h1>
+    <form method="post" action="/admin">
+      <label class="dk-field"><span class="dk-field__label">Wachtwoord</span>
+        <input class="dk-input" type="password" name="password" required autofocus autocomplete="current-password"></label>
+      <p class="dk-field__error" role="alert"><!--fout--></p>
+      <button class="dk-btn dk-btn--primary dk-btn--lg dk-btn--block">Inloggen</button>
+    </form>
+  </main>
+</body>
+</html>

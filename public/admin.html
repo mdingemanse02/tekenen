@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tekenen beheren</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 28px; }
+    #create { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+    #create .dk-field { flex: 1 1 140px; }
+    #lobbies { display: flex; flex-direction: column; gap: 20px; }
+    .lobby { display: flex; flex-direction: column; gap: 20px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .code { font: 800 56px/1 var(--font-display); letter-spacing: 0.08em; }
+    .players { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .players li { display: flex; align-items: center; gap: 6px; padding-left: 14px; border: 1.5px solid var(--ink-200); border-radius: 999px; font-weight: 500; }
+    .players li.off { color: var(--ink-600); border-style: dashed; }
+    .players button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; cursor: pointer; font-size: 13px; color: var(--ink-600); display: grid; place-items: center; }
+    .players button:hover { background: var(--red-100); color: var(--red-700); }
+  </style>
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <p id="offline" role="status" hidden>Verbinding kwijt. Even opnieuw verbinden.</p>
+  <main>
+    <h1 class="dk-display">Beheer<span class="dk-dot">.</span></h1>
+
+    <form id="create" class="dk-card">
+      <label class="dk-field"><span class="dk-field__label">Tijd per beurt (seconden)</span>
+        <input id="drawTime" class="dk-input" type="number" inputmode="numeric" min="15" max="300" value="80" required></label>
+      <label class="dk-field"><span class="dk-field__label">Aantal rondes</span>
+        <input id="rounds" class="dk-input" type="number" inputmode="numeric" min="1" max="10" value="3" required></label>
+      <button class="dk-btn dk-btn--primary dk-btn--lg">Lobby aanmaken</button>
+    </form>
+
+    <div id="lobbies"></div>
+  </main>
+
+  <template id="card">
+    <section class="lobby dk-card">
+      <div class="row">
+        <div><p class="dk-small">Lobbycode</p><p class="code"></p></div>
+        <a class="tv dk-btn dk-btn--secondary dk-btn--lg" target="_blank">Tv-weergave openen</a>
+      </div>
+      <p class="row"><span class="status dk-badge dk-badge--brand"></span><span class="settings dk-small"></span></p>
+      <div>
+        <h3 class="count"></h3>
+        <ul class="players"></ul>
+      </div>
+      <label class="words dk-field"><span class="dk-field__label">Eigen woorden</span>
+        <textarea class="dk-input" maxlength="200000" spellcheck="false" placeholder="Laat leeg voor de standaardwoorden"></textarea>
+        <span class="wordcount dk-small" aria-live="polite"></span></label>
+      <div class="buttons">
+        <button class="start dk-btn dk-btn--primary dk-btn--lg"></button>
+        <button class="stop dk-btn dk-btn--secondary dk-btn--lg">Spel stoppen</button>
+        <button class="close dk-btn dk-btn--ghost dk-btn--lg">Lobby sluiten</button>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

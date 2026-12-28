@@ -1,0 +1,18 @@
+services:
+  tekenen: # via de tunnel op tekenen.dinkelmans.nl -> http://tekenen:8080
+    build: .
+    pull_policy: build # bouwt opnieuw bij elke redeploy, zodat nieuwe commits live komen
+    init: true
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Zet ADMIN_PASSWORD als environment variable in de Portainer-stack}
+    restart: unless-stopped
+    # geen ports: alleen bereikbaar via de tunnel hieronder
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Zet TUNNEL_TOKEN als environment variable in de Portainer-stack}
+    depends_on:
+      - tekenen
+    restart: unless-stopped
